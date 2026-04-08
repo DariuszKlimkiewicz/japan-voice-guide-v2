@@ -3,6 +3,7 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 from data.hotels import hotels
+from data.days import DAY_12_05
 
 # CONFIG MUSI BYĆ NA GÓRZE
 st.set_page_config(
@@ -59,6 +60,26 @@ with col1:
 
 with col2:
     st.subheader(f"📊 Dashboard — {selected_city}")
+    st.markdown(f"## 📅 {DAY_12_05['date']} — {DAY_12_05['title']}")
+    with st.expander("🏯 Zwiedzanie", expanded=True):
+        for place in DAY_12_05["places"]:
+            st.markdown(f"### {place['name']}")
+            st.write(place["description"])
+
+    with st.expander("🍜 Jedzenie"):
+        for item in DAY_12_05["food"]["recommendations"]:
+            st.write(f"• {item}")
+
+    with st.expander("🚇 Transport"):
+        st.write(f"Głównie: {DAY_12_05['transport']['main']}")
+        st.write(f"Czas spaceru: {DAY_12_05['transport']['walk_time']}")
+
+        for route in DAY_12_05["transport"]["route"]:
+            st.write(f"• {route}")
+
+    with st.expander("🎌 Kultura"):
+        for tip in DAY_12_05["culture"]:
+            st.write(f"• {tip}")
 
     city_name = selected_city.split(" ", 1)[1]
 
@@ -67,26 +88,33 @@ with col2:
         if hotel["city"] == city_name
     ]
 
-    # HOTEL
+       # HOTEL
     if city_hotels:
-        st.markdown("### 🏨 Nocleg")
+        hotel = city_hotels[0]
 
-        for hotel in city_hotels:
-            st.markdown(f"""
-            **🏨 Hotel:** {hotel['hotel']}  
-            **📅 Pobyt:** {hotel['stay']}  
-            **🔗 Link:** {hotel['link']}
-            """)
+        st.markdown("### 🏨 Nocleg")
+        st.info(
+            f"**{hotel['hotel']}** | "
+            f"{hotel['stay']} | "
+            f"{hotel['link']}"
+        )
+    
     else:
         st.info("Brak danych hotelowych dla tego miasta")
 
     st.divider()
+    st.markdown("### 🏨 Nocleg")
 
     # VOICE
     st.markdown("### 🎤 Voice Guide")
 
     if st.button("🎤 Odsłuchaj dzień", key="voice_button"):
-        voice_text = f"Plan dnia dla miasta {city_name}"
+        voice_text = " ".join(
+        [
+            f"{place['name']}. {place['description']}"
+            for place in DAY_12_05["places"]
+        ]
+    )
 
         speech_file = f"{city_name}.mp3"
 
