@@ -159,3 +159,5 @@ with col2:
                 st.success(response.choices[0].message.content)
         else:
             st.warning("Wpisz pytanie")
+
+print("update from dev1")
